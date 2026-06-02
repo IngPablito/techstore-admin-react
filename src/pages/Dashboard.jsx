@@ -2,174 +2,183 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth } from '../services/firebase';
 import { signOut, onAuthStateChanged } from 'firebase/auth';
+import apiService from '../services/ApiService';
+import { toast } from 'react-toastify';
+import ProductForm from '../components/ProductForm';
+import Table from '../components/ui/Table';
 
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  // ==========================================
-  // 1. ESTADOS (Inicializados siempre como array vacío)
-  // ==========================================
   const [productos, setProductos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [compras, setCompras] = useState([]);
 
-  const [nombreForm, setNombreForm] = useState('');
-  const [precioForm, setPrecioForm] = useState('');
-  const [stockForm, setStockForm] = useState('');
-  const [imagenUrlForm, setImagenUrlForm] = useState('');
-
-  // ==========================================
-  // 2. FETCH GET PRINCIPAL (Defensivo y preciso)
-  // ==========================================
-  const cargarDatosDelBackend = async (usuarioActual) => {
+  const cargarDatos = async () => {
     try {
-      const tokenJWT = await usuarioActual.getIdToken();
-      const headers = { 'Authorization': `Bearer ${tokenJWT}` };
-
-      // A. Productos: Accedemos a .data
-      const resProductos = await fetch('https://techstore-api-1-5grr.onrender.com/productos', { headers });
-      if (resProductos.ok) {
-        const json = await resProductos.json();
-        setProductos(json.data || []);
-      }
-
-      // B. Usuarios: Accedemos a .data
-      const resUsuarios = await fetch('https://techstore-api-1-5grr.onrender.com/usuarios', { headers });
-      if (resUsuarios.ok) {
-        const json = await resUsuarios.json();
-        setUsuarios(json.data || []);
-      }
-
-      // C. Compras: Accedemos a .data
-      const resCompras = await fetch('https://techstore-api-1-5grr.onrender.com/compras', { headers });
-      if (resCompras.ok) {
-        const json = await resCompras.json();
-        setCompras(json.data || []);
-      }
-    } catch (error) {
-      console.error("Error al descargar datos del backend:", error);
+      const [p, u, c] = await Promise.all([
+        apiService.getProductos(),
+        apiService.getUsuarios(),
+        apiService.getCompras(),
+      ]);
+      setProductos(p || []);
+      setUsuarios(u || []);
+      setCompras(c || []);
+    } catch (err) {
+      console.error('Error cargando datos:', err);
+      toast.error('Error: No se pudieron cargar los datos.');
     }
   };
 
-  // ==========================================
-  // 3. CONTROL DE SESIÓN
-  // ==========================================
   useEffect(() => {
-    const desuscribir = onAuthStateChanged(auth, (usuario) => {
-      if (usuario) {
-        cargarDatosDelBackend(usuario);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const token = await user.getIdToken();
+          apiService.setToken(token);
+          await cargarDatos();
+        } catch (err) {
+          console.error('Auth token error:', err);
+          toast.error('Error: No se pudo autenticar correctamente.');
+        }
       } else {
         navigate('/login');
       }
     });
-    return () => desuscribir();
+    return () => unsubscribe();
   }, [navigate]);
 
-  // ==========================================
-  // 4. FETCH POST (Crear Producto - imagen_url)
-  // ==========================================
-  const manejarCrearProducto = async (e) => {
-    e.preventDefault();
+  const handleCreateProducto = async (payload) => {
     try {
-      const usuarioActual = auth.currentUser;
-      const tokenJWT = await usuarioActual.getIdToken();
-      
-      const respuesta = await fetch('https://techstore-api-1-5grr.onrender.com/productos', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json', 
-          'Authorization': `Bearer ${tokenJWT}` 
-        },
-        body: JSON.stringify({ 
-          nombre: nombreForm, 
-          precio: parseFloat(precioForm), 
-          stock: parseInt(stockForm), 
-          imagen_url: imagenUrlForm 
-        })
-      });
-
-      if (respuesta.ok || respuesta.status === 201) {
-        alert('✅ Producto guardado.');
-        setNombreForm(''); setPrecioForm(''); setStockForm(''); setImagenUrlForm('');
-        cargarDatosDelBackend(usuarioActual);
-      } else {
-        alert("❌ Error al guardar producto.");
-      }
-    } catch (error) { 
-      console.error(error); 
+      await apiService.createProducto(payload);
+      toast.success('Operación realizada con éxito');
+      await cargarDatos();
+    } catch (err) {
+      console.error('Crear producto error:', err);
+      toast.error('Error: ' + (err.message || 'No se pudo crear el producto.'));
     }
   };
 
-  // ==========================================
-  // 5. FETCH DELETE
-  // ==========================================
-  const manejarEliminarProducto = async (id) => {
-    if (!window.confirm("⚠️ ¿Eliminar este producto?")) return;
+  const handleDeleteProducto = async (id) => {
+    if (!window.confirm('Confirmar eliminación del producto.')) return;
     try {
-      const usuarioActual = auth.currentUser;
-      const tokenJWT = await usuarioActual.getIdToken();
-      const respuesta = await fetch(`https://techstore-api-1-5grr.onrender.com/productos/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${tokenJWT}` }
-      });
-      if (respuesta.ok || respuesta.status === 204) {
-        cargarDatosDelBackend(usuarioActual);
-      }
-    } catch (error) {
-      console.error(error);
+      await apiService.deleteProducto(id);
+      toast.success('Operación realizada con éxito');
+      await cargarDatos();
+    } catch (err) {
+      console.error('Eliminar producto error:', err);
+      toast.error('Error: ' + (err.message || 'No se pudo eliminar el producto.'));
     }
   };
 
-  const manejarCierreSesion = async () => {
+  const handleSignOut = async () => {
     await signOut(auth);
     navigate('/login');
   };
 
-  // ==========================================
-  // 6. RENDERIZADO
-  // ==========================================
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>Panel Administrativo - TechStore 360</h2>
-        <button onClick={manejarCierreSesion} style={{ padding: '8px 15px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cerrar Sesión</button>
-      </div>
-      <hr style={{ margin: '20px 0' }} />
+    <div className="min-vh-100 bg-dark text-light">
+      <nav className="navbar navbar-dark bg-dark border-bottom border-secondary">
+        <div className="container-fluid">
+          <span className="navbar-brand mb-0 h1">TechStore 360 — Panel Administrativo</span>
+          <div>
+            <button className="btn btn-primary me-2" onClick={cargarDatos}>Actualizar</button>
+            <button className="btn btn-outline-light" onClick={handleSignOut}>Cerrar sesión</button>
+          </div>
+        </div>
+      </nav>
 
-      <div style={{ backgroundColor: '#f9f9f9', padding: '15px', borderRadius: '5px', marginBottom: '20px', border: '1px solid #ddd' }}>
-        <h3>Agregar Nuevo Producto</h3>
-        <form onSubmit={manejarCrearProducto} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <div style={{ display: 'flex', flexDirection: 'column' }}><label>Nombre:</label><input type="text" value={nombreForm} onChange={(e) => setNombreForm(e.target.value)} required /></div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}><label>Precio ($):</label><input type="number" step="0.01" value={precioForm} onChange={(e) => setPrecioForm(e.target.value)} required /></div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}><label>Stock:</label><input type="number" value={stockForm} onChange={(e) => setStockForm(e.target.value)} required /></div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}><label>URL Imagen:</label><input type="url" value={imagenUrlForm} onChange={(e) => setImagenUrlForm(e.target.value)} required /></div>
-          <button type="submit" style={{ padding: '9px 15px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Guardar</button>
-        </form>
-      </div>
+      <main className="container-fluid mt-5">
+        <div className="row g-4">
+          <div className="col-12 col-lg-8">
+            <div className="card bg-dark text-light shadow-lg rounded-3 mb-4">
+              <div className="card-body">
+                <h5 className="card-title">Agregar Nuevo Producto</h5>
+                <ProductForm onCreate={handleCreateProducto} />
+              </div>
+            </div>
+            <div className="card bg-dark text-light shadow-lg rounded-3">
+              <div className="card-body">
+                <h5 className="card-title">Catálogo de Productos</h5>
+                <Table
+                  columns={[
+                    { key: 'id', label: 'ID' },
+                    { key: 'nombre', label: 'Nombre' },
+                    { key: 'precio', label: 'Precio' },
+                    { key: 'stock', label: 'Stock' },
+                    { key: 'acciones', label: 'Acciones' },
+                  ]}
+                  data={productos}
+                  dark
+                  renderRow={(p) => (
+                    <tr key={p.id}>
+                      <td>{p.id}</td>
+                      <td>{p.nombre}</td>
+                      <td>{Number(p.precio).toFixed(2)}</td>
+                      <td>{p.stock}</td>
+                      <td>
+                        <button className="btn btn-outline-light btn-sm" onClick={() => handleDeleteProducto(p.id)}>Eliminar</button>
+                      </td>
+                    </tr>
+                  )}
+                />
+              </div>
+            </div>
+          </div>
 
-      <h3 style={{ color: '#007bff' }}>Catálogo de Productos</h3>
-      <table border="1" cellPadding="12" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '30px' }}>
-        <thead><tr style={{ backgroundColor: '#f4f4f4' }}><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
-        <tbody>
-          {productos?.map((p) => <tr key={p.id}><td>{p.id}</td><td>{p.nombre}</td><td>{Number(p.precio).toFixed(2)}</td><td>{p.stock}</td><td><button onClick={() => manejarEliminarProducto(p.id)} style={{ backgroundColor: '#dc3545', color: 'white' }}>Eliminar</button></td></tr>)}
-        </tbody>
-      </table>
+          <div className="col-12 col-lg-4">
+            <div className="card bg-dark text-light shadow-lg rounded-3 mb-4">
+              <div className="card-body">
+                <h5 className="card-title">Usuarios Registrados</h5>
+                <Table
+                  columns={[
+                    { key: 'id', label: 'ID' },
+                    { key: 'usuario', label: 'Email' },
+                    { key: 'nombre_completo', label: 'Nombre Completo' },
+                    { key: 'rol', label: 'Rol' },
+                  ]}
+                  data={usuarios}
+                  dark
+                  renderRow={(u) => (
+                    <tr key={u.id}>
+                      <td>{u.id}</td>
+                      <td>{u.usuario}</td>
+                      <td>{u.nombre_completo}</td>
+                      <td>{u.rol}</td>
+                    </tr>
+                  )}
+                />
+              </div>
+            </div>
 
-      <h3 style={{ color: '#28a745' }}>Usuarios Registrados</h3>
-      <table border="1" cellPadding="12" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '30px' }}>
-        <thead><tr style={{ backgroundColor: '#f4f4f4' }}><th>ID</th><th>Email</th><th>Nombre Completo</th><th>Rol</th></tr></thead>
-        <tbody>
-          {usuarios?.map((u) => <tr key={u.id}><td>{u.id}</td><td>{u.usuario}</td><td>{u.nombre_completo}</td><td>{u.rol}</td></tr>)}
-        </tbody>
-      </table>
-
-      <h3 style={{ color: '#ffc107' }}>Auditoría de Compras</h3>
-      <table border="1" cellPadding="12" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '30px' }}>
-        <thead><tr style={{ backgroundColor: '#f4f4f4' }}><th>ID Compra</th><th>ID Usuario</th><th>ID Producto</th><th>Cant.</th><th>Total</th></tr></thead>
-        <tbody>
-          {compras?.map((c) => <tr key={c.compra_id}><td>{c.compra_id}</td><td>{c.usuario_id}</td><td>{c.producto_id}</td><td>{c.cantidad}</td><td>{Number(c.total).toFixed(2)}</td></tr>)}
-        </tbody>
-      </table>
+            <div className="card bg-dark text-light shadow-lg rounded-3">
+              <div className="card-body">
+                <h5 className="card-title">Auditoría de Compras</h5>
+                <Table
+                  columns={[
+                    { key: 'compra_id', label: 'ID Compra' },
+                    { key: 'usuario_id', label: 'ID Usuario' },
+                    { key: 'producto_id', label: 'ID Producto' },
+                    { key: 'cantidad', label: 'Cant.' },
+                    { key: 'total', label: 'Total' },
+                  ]}
+                  data={compras}
+                  dark
+                  renderRow={(c) => (
+                    <tr key={c.compra_id}>
+                      <td>{c.compra_id}</td>
+                      <td>{c.usuario_id}</td>
+                      <td>{c.producto_id}</td>
+                      <td>{c.cantidad}</td>
+                      <td>{Number(c.total).toFixed(2)}</td>
+                    </tr>
+                  )}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
