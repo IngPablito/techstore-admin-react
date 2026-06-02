@@ -1,19 +1,18 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
+// Leemos las variables del entorno inyectadas por Vite
 const firebaseConfig = {
-  apiKey: "AIzaSyCti3AR6Tzg-c_wsXy5vbPpoXgtmWRmvq0",
-  authDomain: "techstore-360-app.firebaseapp.com",
-  projectId: "techstore-360-app",
-  storageBucket: "techstore-360-app.firebasestorage.app",
-  messagingSenderId: "1037950436448",
-  appId: "1:1037950436448:web:094d438796b29621c0af05"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
 
-// Initialize Firebase
+// Inicializamos Firebase con las llaves seguras
 const app = initializeApp(firebaseConfig);
+
+// Exportamos el servicio de autenticación para usarlo en toda la app
 export const auth = getAuth(app);

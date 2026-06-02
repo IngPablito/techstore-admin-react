@@ -66,12 +66,16 @@ export default function Dashboard() {
   // ==========================================
   // 3. FETCH POST (Crear Producto Real)
   // ==========================================
+// ==========================================
+  // 3. FETCH POST (Crear Producto Real - Corregido)
+  // ==========================================
   const manejarCrearProducto = async (e) => {
     e.preventDefault();
     try {
       const tokenJWT = await auth.currentUser.getIdToken();
       
-      const respuesta = await fetch('https://techstore-api-1-5grr.onrender.com/productos', {
+      // CORRECCIÓN: Agregado el '/api/' a la ruta
+      const respuesta = await fetch('https://techstore-api-1-5grr.onrender.com/api/productos', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json', 
@@ -81,24 +85,50 @@ export default function Dashboard() {
           nombre: nombreForm, 
           precio: parseFloat(precioForm), 
           stock: parseInt(stockForm), 
-          imagen_url: imagenUrlForm // snake_case requerido por Julio
+          imagenUrl: imagenUrlForm // CORRECCIÓN: Ahora en camelCase como pidió Julio
         })
       });
 
       if (respuesta.ok) {
-        // Limpiamos el formulario
         setNombreForm(''); 
         setPrecioForm(''); 
         setStockForm(''); 
         setImagenUrlForm('');
-        
-        // Volvemos a pedir los datos a Render para que la tabla se actualice sola
         cargarDatosDelBackend();
       } else {
         alert("Fallo al guardar en el servidor. Código: " + respuesta.status);
       }
     } catch (error) { 
       console.error("Error de red al crear producto:", error); 
+    }
+  };
+
+  // ==========================================
+  // NUEVO: FETCH DELETE (Eliminar Producto)
+  // ==========================================
+  const manejarEliminarProducto = async (id) => {
+    // Una pequeña confirmación para evitar borrados accidentales
+    if (!window.confirm("¿Estás seguro de que deseas eliminar este producto?")) return;
+
+    try {
+      const tokenJWT = await auth.currentUser.getIdToken();
+      
+      const respuesta = await fetch(`https://techstore-api-1-5grr.onrender.com/api/productos/${id}`, {
+        method: 'DELETE',
+        headers: { 
+          'Authorization': `Bearer ${tokenJWT}` 
+        }
+      });
+
+      // Validamos si el servidor responde con 204 (No Content) o 200 (OK)
+      if (respuesta.status === 204 || respuesta.ok) {
+        // Actualizamos la tabla visualmente filtrando el producto eliminado
+        setProductos(productos.filter((producto) => producto.id !== id));
+      } else {
+        alert("Error al eliminar el producto. Código: " + respuesta.status);
+      }
+    } catch (error) {
+      console.error("Error de red al eliminar producto:", error);
     }
   };
 
@@ -150,12 +180,16 @@ export default function Dashboard() {
         </form>
       </div>
 
-      {/* Tabla 1: Catálogo (Mapeo Ajustado) */}
+      {/* Tabla 1: Catálogo (Con opción de Eliminar) */}
       <h3 style={{ color: '#333', borderBottom: '2px solid #007bff', paddingBottom: '5px' }}>Catálogo de Productos</h3>
       <table border="1" cellPadding="12" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', marginBottom: '30px' }}>
         <thead>
           <tr style={{ backgroundColor: '#f4f4f4' }}>
-            <th>ID</th> <th>Nombre del Producto</th> <th>Precio ($)</th> <th>Stock</th>
+            <th>ID</th> 
+            <th>Nombre del Producto</th> 
+            <th>Precio ($)</th> 
+            <th>Stock</th>
+            <th>Acciones</th> {/* NUEVA COLUMNA */}
           </tr>
         </thead>
         <tbody>
@@ -165,6 +199,15 @@ export default function Dashboard() {
               <td>{producto.nombre}</td> 
               <td>{Number(producto.precio).toFixed(2)}</td> 
               <td>{producto.stock}</td>
+              {/* NUEVO BOTÓN ELIMINAR */}
+              <td>
+                <button 
+                  onClick={() => manejarEliminarProducto(producto.id)}
+                  style={{ padding: '5px 10px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '3px', cursor: 'pointer' }}
+                >
+                  Eliminar
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
