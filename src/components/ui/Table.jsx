@@ -1,7 +1,7 @@
 import React from 'react';
 
-export default function Table({ columns = [], data = [], renderRow, dark = false }) {
-  const tableClass = `table table-striped table-hover align-middle ${dark ? 'table-dark' : ''}`.trim();
+export default function Table({ columns = [], data = [], renderRow, dark = false, tableClassName = '' }) {
+  const tableClass = `table table-striped table-hover align-middle ${dark ? 'table-dark' : ''} ${tableClassName}`.trim();
   const theadClass = dark ? 'table-secondary' : 'table-light';
   return (
     <div className="table-responsive">
@@ -9,7 +9,7 @@ export default function Table({ columns = [], data = [], renderRow, dark = false
         <thead className={theadClass}>
           <tr>
             {columns.map((c) => (
-              <th key={c.key}>{c.label}</th>
+              <th key={c.key} className="align-middle">{c.label}</th>
             ))}
           </tr>
         </thead>

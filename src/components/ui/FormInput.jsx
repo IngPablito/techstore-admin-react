@@ -1,7 +1,7 @@
 import React from 'react';
 
-export default function FormInput({ label, type = 'text', value, onChange, name, required = false, placeholder = '', className = '' }) {
-  const inputClass = `form-control bg-dark text-light border-secondary ${className}`.trim();
+export default function FormInput({ label, type = 'text', value, onChange, name, required = false, placeholder = '', className = '', min, max, step, ...rest }) {
+  const inputClass = `form-control form-control-dark ${className}`.trim();
   return (
     <div className="mb-3">
       {label && <label className="form-label">{label}</label>}
@@ -13,6 +13,10 @@ export default function FormInput({ label, type = 'text', value, onChange, name,
         onChange={onChange}
         required={required}
         placeholder={placeholder}
+        min={min}
+        max={max}
+        step={step}
+        {...rest}
       />
     </div>
   );

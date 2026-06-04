@@ -28,7 +28,7 @@ class ApiService {
       try {
         const json = JSON.parse(text || '{}');
         message = json.message || json.error || message;
-      } catch (e) {
+      } catch {
         // ignore
       }
       const error = new Error(message);
@@ -41,7 +41,7 @@ class ApiService {
     try {
       const json = JSON.parse(text);
       return json.data !== undefined ? json.data : json;
-    } catch (e) {
+    } catch {
       return text;
     }
   }
@@ -55,6 +55,10 @@ class ApiService {
     return this.request('/productos', { method: 'POST', body: JSON.stringify(payload) });
   }
 
+  updateProducto(id, payload) {
+    return this.request(`/productos/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+  }
+
   deleteProducto(id) {
     return this.request(`/productos/${id}`, { method: 'DELETE' });
   }
@@ -64,9 +68,35 @@ class ApiService {
     return this.request('/usuarios');
   }
 
+  createUsuario(payload) {
+    return this.request('/usuarios', { method: 'POST', body: JSON.stringify(payload) });
+  }
+
+  updateUsuario(id, payload) {
+    return this.request(`/usuarios/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+  }
+
+  deleteUsuario(id) {
+    return this.request(`/usuarios/${id}`, { method: 'DELETE' });
+  }
+
   // Compras
   getCompras() {
     return this.request('/compras');
+  }
+
+  // Validación de cédula (10 dígitos Ecuador)
+  validarCedula(cedula) {
+    const limpia = cedula.replace(/\D/g, '');
+    return limpia.length === 10 && /^\d{10}$/.test(limpia);
+  }
+
+  // Enmascarar cédula: 18******32
+  enmascararCedula(cedula) {
+    if (!cedula) return '';
+    const limpia = cedula.replace(/\D/g, '');
+    if (limpia.length !== 10) return cedula;
+    return `${limpia.slice(0, 2)}${'*'.repeat(6)}${limpia.slice(8)}`;
   }
 }
 

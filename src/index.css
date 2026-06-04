@@ -50,16 +50,246 @@
   }
 }
 
-body {
+/* Muted Dark Theme - Paleta Armónica Desaturada */
+:root {
+  /* Colores Base */
+  --muted-bg-primary: #2b2d31;        /* Fondo principal (gris cálido oscuro) */
+  --muted-bg-secondary: #313338;      /* Fondos de cards/modales */
+  --muted-bg-tertiary: #404249;       /* Alternancia sutil */
+  
+  /* Textos */
+  --muted-text-primary: #e0e2e5;      /* Texto principal (blanco hueso) */
+  --muted-text-secondary: #b5bac1;    /* Texto secundario (gris perla) */
+  --muted-text-muted: #949ba4;        /* Texto deshabilitado */
+  
+  /* Bordes y Separadores */
+  --muted-border: #4f545c;            /* Bordes sutiles */
+  --muted-border-light: #383b40;      /* Bordes más discretos */
+  
+  /* Acentos - Acciones Principales */
+  --muted-primary: #5865f2;           /* Azul acero desaturado (índigo) */
+  --muted-primary-dark: #4752c4;      /* Hover state */
+  --muted-success: #57a87a;           /* Verde salvia desaturado */
+  --muted-success-dark: #4a8d6a;      /* Hover state */
+  
+  /* Acentos - Acciones Destructivas */
+  --muted-danger: #a84a3a;            /* Rojo ladrillo desaturado */
+  --muted-danger-dark: #8b3c31;       /* Hover state */
+  
+  /* Info/Editar */
+  --muted-info: #7289da;              /* Azul suave */
+  --muted-info-dark: #5b73c1;         /* Hover state */
+}
+
+/* Background principal - reemplaza bg-dark global */
+.bg-muted-dark {
+  background-color: var(--muted-bg-primary) !important;
+}
+
+/* Fondos de cards y modales */
+.bg-muted-panel {
+  background-color: var(--muted-bg-secondary) !important;
+}
+
+.bg-muted-tertiary {
+  background-color: var(--muted-bg-tertiary) !important;
+}
+
+/* Textos */
+.text-muted-primary {
+  color: var(--muted-text-primary) !important;
+}
+
+.text-muted-secondary {
+  color: var(--muted-text-secondary) !important;
+}
+
+/* Bordes */
+.border-muted {
+  border-color: var(--muted-border) !important;
+}
+
+.border-muted-light {
+  border-color: var(--muted-border-light) !important;
+}
+
+/* Botones Custom - Acciones Principales */
+.btn-muted-primary {
+  background-color: var(--muted-primary);
+  color: white;
+  border: none;
+}
+
+.btn-muted-primary:hover {
+  background-color: var(--muted-primary-dark);
+  color: white;
+}
+
+.btn-outline-muted-primary {
+  color: var(--muted-primary);
+  border-color: var(--muted-primary);
+}
+
+.btn-outline-muted-primary:hover {
+  background-color: var(--muted-primary);
+  color: white;
+  border-color: var(--muted-primary);
+}
+
+/* Botones Custom - Acciones Éxito */
+.btn-muted-success {
+  background-color: var(--muted-success);
+  color: white;
+  border: none;
+}
+
+.btn-muted-success:hover {
+  background-color: var(--muted-success-dark);
+  color: white;
+}
+
+.btn-outline-muted-success {
+  color: var(--muted-success);
+  border-color: var(--muted-success);
+}
+
+.btn-outline-muted-success:hover {
+  background-color: var(--muted-success);
+  color: white;
+  border-color: var(--muted-success);
+}
+
+/* Botones Custom - Acciones Destructivas */
+.btn-muted-danger {
+  background-color: var(--muted-danger);
+  color: white;
+  border: none;
+}
+
+.btn-muted-danger:hover {
+  background-color: var(--muted-danger-dark);
+  color: white;
+}
+
+.btn-outline-muted-danger {
+  color: var(--muted-danger);
+  border-color: var(--muted-danger);
+}
+
+.btn-outline-muted-danger:hover {
+  background-color: var(--muted-danger);
+  color: white;
+  border-color: var(--muted-danger);
+}
+
+/* Botones Custom - Info/Editar */
+.btn-muted-info {
+  background-color: var(--muted-info);
+  color: white;
+  border: none;
+}
+
+.btn-muted-info:hover {
+  background-color: var(--muted-info-dark);
+  color: white;
+}
+
+.btn-outline-muted-info {
+  color: var(--muted-info);
+  border-color: var(--muted-info);
+}
+
+.btn-outline-muted-info:hover {
+  background-color: var(--muted-info);
+  color: white;
+  border-color: var(--muted-info);
+}
+
+/* Cards con estilo muted */
+.card-muted {
+  background-color: var(--muted-bg-secondary) !important;
+  border-color: var(--muted-border-light) !important;
+}
+
+/* Navbars */
+.navbar-muted {
+  background-color: var(--muted-bg-primary) !important;
+  border-color: var(--muted-border) !important;
+}
+
+/* Modales con Bootstrap - override */
+.modal-content {
+  background-color: var(--muted-bg-secondary) !important;
+  border-color: var(--muted-border) !important;
+  color: var(--muted-text-primary) !important;
+}
+
+.modal-header {
+  border-color: var(--muted-border-light) !important;
+}
+
+.modal-footer {
+  border-color: var(--muted-border-light) !important;
+}
+
+/* Tablas */
+.table-muted {
+  color: var(--muted-text-primary);
+  border-color: var(--muted-border-light);
+}
+
+.table-dark {
+  background-color: var(--muted-bg-secondary) !important;
+  color: var(--muted-text-primary) !important;
+}
+
+.table-dark th {
+  background-color: var(--muted-bg-tertiary) !important;
+  color: var(--muted-text-primary) !important;
+  border-color: var(--muted-border-light) !important;
+}
+
+.table-dark td {
+  border-color: var(--muted-border-light) !important;
+}
+
+.table-dark tbody tr:hover {
+  background-color: var(--muted-bg-tertiary) !important;
+}
+
+/* Form controls */
+.form-control-dark {
+  background-color: var(--muted-bg-tertiary) !important;
+  color: var(--muted-text-primary) !important;
+  border-color: var(--muted-border-light) !important;
+}
+
+.form-control-dark:focus {
+  background-color: var(--muted-bg-tertiary) !important;
+  color: var(--muted-text-primary) !important;
+  border-color: var(--muted-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(88, 101, 242, 0.25);
+}
+
+.form-select {
+  background-color: var(--muted-bg-tertiary) !important;
+  color: var(--muted-text-primary) !important;
+  border-color: var(--muted-border-light) !important;
+}
+
+.form-select:focus {
+  border-color: var(--muted-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(88, 101, 242, 0.25);
+}
+
+.form-label {
+  color: var(--muted-text-secondary) !important;
+}
   margin: 0;
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
+  width: 100%;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -150,4 +380,134 @@ body {
 /* Layout adjustments */
 .container-fluid.mt-5 {
   margin-top: 3rem !important;
+}
+
+/* Login Page - Animated Background */
+@keyframes slideGradient {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+.login-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.login-bg-animated {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    #2b2d31 0%,
+    #313338 25%,
+    #2b2d31 50%,
+    #36393f 75%,
+    #2b2d31 100%
+  );
+  background-size: 400% 400%;
+  animation: slideGradient 15s ease infinite;
+  z-index: 0;
+}
+
+.login-form-wrapper {
+  position: relative;
+  z-index: 10;
+  max-width: 480px;
+  width: 100%;
+  padding: 2rem;
+}
+
+/* Login input styling for proper placeholder visibility */
+.login-input-group {
+  width: 100%;
+  min-width: 280px;
+}
+
+.login-input-group .form-control {
+  width: 100% !important;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.login-input-group .form-control::placeholder {
+  color: var(--muted-text-secondary) !important;
+  opacity: 0.8 !important;
+}
+
+.login-logo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, rgba(88, 101, 242, 0.1), rgba(87, 168, 122, 0.1));
+  border: 2px solid #5865f2;
+  border-radius: 50%;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Input group icon styling */
+.input-group-text {
+  background-color: var(--muted-bg-tertiary) !important;
+  border-color: var(--muted-border-light) !important;
+  color: var(--muted-text-primary) !important;
+}
+
+.btn-muted-tertiary-icon {
+  background-color: transparent !important;
+  border-color: var(--muted-border-light) !important;
+  color: var(--muted-text-primary) !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-muted-tertiary-icon:hover {
+  background-color: var(--muted-bg-tertiary) !important;
+  color: var(--muted-primary) !important;
+  border-color: var(--muted-primary) !important;
+}
+
+/* Input group size adjustments */
+.input-group-lg > .form-control,
+.input-group-lg > .input-group-text {
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+
+/* Language selector button group styling */
+.btn-group .btn-outline-secondary {
+  color: var(--muted-text-secondary) !important;
+  border-color: var(--muted-border-light) !important;
+  background-color: transparent !important;
+  transition: all 0.2s ease;
+}
+
+.btn-group .btn-outline-secondary:hover {
+  color: var(--muted-primary) !important;
+  border-color: var(--muted-primary) !important;
+  background-color: var(--muted-bg-tertiary) !important;
+}
+
+.btn-group .btn-muted-primary {
+  background-color: var(--muted-primary) !important;
+  border-color: var(--muted-primary) !important;
+  color: white !important;
 }
