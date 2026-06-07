@@ -85,10 +85,31 @@ class ApiService {
     return this.request('/compras');
   }
 
-  // Validación de cédula (10 dígitos Ecuador)
+  // Validación de cédula ecuatoriana — Algoritmo Módulo 10
   validarCedula(cedula) {
     const limpia = cedula.replace(/\D/g, '');
-    return limpia.length === 10 && /^\d{10}$/.test(limpia);
+    if (limpia.length !== 10) return false;
+
+    const provincia = parseInt(limpia.substring(0, 2), 10);
+    if (provincia < 1 || provincia > 24) return false;
+
+    const tercerDigito = parseInt(limpia[2], 10);
+    if (tercerDigito > 5) return false;
+
+    const coeficientes = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+    let suma = 0;
+
+    for (let i = 0; i < 9; i++) {
+      let valor = parseInt(limpia[i], 10) * coeficientes[i];
+      if (valor >= 10) valor -= 9;
+      suma += valor;
+    }
+
+    const digitoVerificador = parseInt(limpia[9], 10);
+    const residuo = suma % 10;
+    const resultado = residuo === 0 ? 0 : 10 - residuo;
+
+    return resultado === digitoVerificador;
   }
 
   // Enmascarar cédula: 18******32
@@ -97,6 +118,36 @@ class ApiService {
     const limpia = cedula.replace(/\D/g, '');
     if (limpia.length !== 10) return cedula;
     return `${limpia.slice(0, 2)}${'*'.repeat(6)}${limpia.slice(8)}`;
+  }
+
+  // Enmascarar email: se***@gmail.com
+  enmascararEmail(email) {
+    if (!email) return '';
+    const partes = email.split('@');
+    if (partes.length !== 2) return email;
+    const local = partes[0];
+    const dominio = partes[1];
+    if (local.length <= 2) {
+      return `${local[0]}***@${dominio}`;
+    }
+    return `${local.slice(0, 2)}***@${dominio}`;
+  }
+
+  // Formatear teléfono censurado para tabla: +593962649823 → +593 *****9823
+  formatTelefonoCensurado(telefono) {
+    if (!telefono) return '';
+    const sinPrefijo = telefono.replace(/^\+593/, '');
+    if (sinPrefijo.length <= 4) return `+593 ${sinPrefijo}`;
+    const censurado = '*'.repeat(sinPrefijo.length - 4) + sinPrefijo.slice(-4);
+    return `+593 ${censurado}`;
+  }
+
+  // Censurar teléfono para input del modal (solo últimos 2 dígitos visibles)
+  censurarTelefono(telefono) {
+    if (!telefono) return '';
+    const sinPrefijo = telefono.replace(/^\+593/, '');
+    if (sinPrefijo.length <= 2) return `+593${sinPrefijo}`;
+    return `+593${'*'.repeat(sinPrefijo.length - 2)}${sinPrefijo.slice(-2)}`;
   }
 }
 

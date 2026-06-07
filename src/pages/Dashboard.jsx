@@ -33,10 +33,12 @@ const i18n = {
     price: 'Precio',
     stock: 'Stock',
     actions: 'Acciones',
-    email: 'Email',
+    username: 'Usuario',
+    billing_email: 'Email Facturación',
     fullname: 'Nombre Completo',
     cedula: 'Cédula',
     role: 'Rol',
+    phone: 'Teléfono',
     edit: 'Editar',
     delete: 'Eliminar',
     purchase_id: 'ID Compra',
@@ -81,10 +83,12 @@ const i18n = {
     price: 'Price',
     stock: 'Stock',
     actions: 'Actions',
-    email: 'Email',
+    username: 'Username',
+    billing_email: 'Billing Email',
     fullname: 'Full Name',
     cedula: 'Cedula',
     role: 'Role',
+    phone: 'Phone',
     edit: 'Edit',
     delete: 'Delete',
     purchase_id: 'Purchase ID',
@@ -395,7 +399,7 @@ export default function Dashboard() {
         {/* VISTA 1: GESTIÓN DE DATOS */}
         {activeView === 'data' && (
           <div className="row g-4 g-lg-5">
-            <div className="col-12 col-lg-7">
+            <div className="col-12 col-lg-6">
               <div className="card bg-muted-panel text-muted-primary border-0 shadow-lg rounded-3">
                 <div className="card-body d-flex flex-column h-100">
                   <div className="d-flex justify-content-between align-items-center mb-3">
@@ -437,7 +441,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="col-12 col-lg-5">
+            <div className="col-12 col-lg-6">
               <div className="card bg-muted-panel text-muted-primary border-0 shadow-lg rounded-3 mb-4">
                 <div className="card-body">
                   <div className="d-flex justify-content-between align-items-center mb-3">
@@ -454,10 +458,11 @@ export default function Dashboard() {
                   </div>
                   <Table
                     columns={[
-                      { key: 'usuario', label: t.email },
+                      { key: 'usuario', label: t.username },
                       { key: 'nombre_completo', label: t.fullname },
                       { key: 'cedula', label: t.cedula },
-                      { key: 'rol', label: t.role },
+                      { key: 'email', label: t.billing_email },
+                      { key: 'telefono', label: t.phone },
                       { key: 'acciones', label: t.actions },
                     ]}
                     data={filteredUsuarios}
@@ -466,9 +471,10 @@ export default function Dashboard() {
                     renderRow={(u) => (
                       <tr key={u.id}>
                         <td className="align-middle text-truncate" style={{ maxWidth: '120px' }}>{u.usuario}</td>
-                        <td className="align-middle text-truncate" style={{ maxWidth: '100px' }}>{u.nombre_completo}</td>
+                        <td className="align-middle" style={{ whiteSpace: 'normal', wordWrap: 'break-word', minWidth: '120px' }}>{u.nombre_completo}</td>
                         <td className="align-middle">{apiService.enmascararCedula(u.cedula)}</td>
-                        <td className="align-middle">{u.rol}</td>
+                        <td className="align-middle" style={{ whiteSpace: 'normal', wordWrap: 'break-word', minWidth: '150px' }}>{apiService.enmascararEmail(u.email)}</td>
+                        <td className="align-middle" style={{ whiteSpace: 'nowrap' }}>{apiService.formatTelefonoCensurado(u.telefono) || '—'}</td>
                         <td className="align-middle">
                           <div className="btn-group" role="group">
                             <button className="btn btn-outline-muted-info btn-sm" onClick={() => handleEditUser(u)}>{t.edit}</button>
@@ -588,7 +594,7 @@ export default function Dashboard() {
       </main>
 
       <ProductModal show={showProductModal} onHide={() => setShowProductModal(false)} onSave={handleSaveProduct} initial={editingProduct} />
-      <UserModal show={showUserModal} onHide={() => setShowUserModal(false)} onSave={handleSaveUser} initial={editingUser} />
+      <UserModal show={showUserModal} onHide={() => setShowUserModal(false)} onSave={handleSaveUser} initial={editingUser} existingUsers={usuarios} />
       <ConfirmModal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} {...confirmConfig} />
 
       <ToastContainer position="bottom-right" theme="dark" />

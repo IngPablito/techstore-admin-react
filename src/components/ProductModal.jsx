@@ -25,20 +25,35 @@ export default function ProductModal({ show, onHide, onSave, initial = null }) {
   }, [initial, show]);
 
   const validate = () => {
+    // Nombre: no vacío ni solo espacios
     if (!nombre || nombre.trim() === '') {
       toast.error('Error técnico: El nombre del producto es requerido.');
       return false;
     }
+
+    // Precio: estrictamente mayor a 0
     const p = parseFloat(precio);
+    if (!precio || Number.isNaN(p) || p <= 0) {
+      toast.error('Error técnico: El precio debe ser un número estrictamente mayor que 0.');
+      return false;
+    }
+
+    // Stock: entero >= 1, ni cero ni negativo
     const s = parseInt(stock, 10);
-    if (Number.isNaN(p) || p <= 0) {
-      toast.error('Error técnico: El precio debe ser un número mayor que 0.');
+    if (!stock || Number.isNaN(s) || s < 1) {
+      toast.error('Error técnico: El stock debe ser un número entero mayor o igual a 1.');
       return false;
     }
-    if (Number.isNaN(s) || s < 0) {
-      toast.error('Error técnico: El stock no puede ser negativo.');
-      return false;
+
+    // URL de Imagen: si se proporciona, validar formato básico
+    if (imagenUrl && imagenUrl.trim() !== '') {
+      const urlRegex = /^https?:\/\/.+\..+/i;
+      if (!urlRegex.test(imagenUrl.trim())) {
+        toast.error('Error técnico: La URL de imagen no tiene un formato válido (debe empezar con http:// o https://).');
+        return false;
+      }
     }
+
     return true;
   };
 
@@ -59,13 +74,12 @@ export default function ProductModal({ show, onHide, onSave, initial = null }) {
       <Modal.Header closeButton className="border-muted-light">
         <Modal.Title>{initial ? 'Editar Producto' : 'Nuevo Producto'}</Modal.Title>
       </Modal.Header>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <Modal.Body>
           <FormInput
             label="Nombre del Producto"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            required
           />
           <FormInput
             label="Precio ($)"
@@ -74,19 +88,17 @@ export default function ProductModal({ show, onHide, onSave, initial = null }) {
             step="0.01"
             value={precio}
             onChange={(e) => setPrecio(e.target.value)}
-            required
           />
           <FormInput
             label="Stock (unidades)"
             type="number"
-            min="0"
+            min="1"
             value={stock}
             onChange={(e) => setStock(e.target.value)}
-            required
           />
           <FormInput
             label="URL de Imagen"
-            type="url"
+            type="text"
             value={imagenUrl}
             onChange={(e) => setImagenUrl(e.target.value)}
             placeholder="https://ejemplo.com/imagen.jpg"
